@@ -10,7 +10,7 @@ object NetworkUtils {
 
     var useTailscale: Boolean = false  // Set this flag before calling the function
 
-    fun sendToggleRequest(turnOn: Boolean) {
+    fun sendToggleRequest(turnOn: Boolean,onResult:(Boolean) ->Unit) {
         val baseUrl = if (useTailscale) TAILSCALE_BASE_URL else LOCAL_BASE_URL
         val endpoint = if (turnOn) "/light/on" else "/light/off"
         val url = baseUrl + endpoint
@@ -21,9 +21,12 @@ object NetworkUtils {
         Thread {
             try {
                 val response = client.newCall(request).execute()
+                val isSucess =response.isSuccessful
                 println("Response: ${response.body?.string()}")
+                onResult(isSucess)
             } catch (e: Exception) {
                 e.printStackTrace()
+                onResult(false)
             }
         }.start()
     }
