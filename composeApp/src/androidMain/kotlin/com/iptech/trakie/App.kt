@@ -16,6 +16,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Spring
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material.icons.filled.Light
+import androidx.compose.ui.layout.ModifierLocalBeyondBoundsLayout
+
 
 @Composable
 @Preview
@@ -31,10 +37,33 @@ fun RedesignedLightToggleApp() {
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(2f)
-                    .background(Color(0xFFE0E0E0)),
+                    .background(Color(0xFF8395ED)),
                 contentAlignment = Alignment.Center
             ) {
-                Text("Formatted Logs (Placeholder)", fontSize = 18.sp, color = Color.DarkGray)
+                Column (
+                    modifier = Modifier
+                        .fillMaxSize()
+                    ){
+                    Row (
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 30.dp,start = 25.dp),
+                        horizontalArrangement = Arrangement.Start,
+                        verticalAlignment = Alignment.CenterVertically){
+                        Text("Smarty",
+                            style = MaterialTheme.typography.titleMedium)
+                        Icon(
+                            imageVector = Icons.Default.Light,
+                            contentDescription = "Light Toggle",
+                            tint = Color.Blue,
+                            modifier = Modifier
+                                .size(30.dp)
+                        )
+
+                    }
+                    LogGridSection()
+                }
+
             }
 
             // Bottom 1/3rd Toggle and Network UI
@@ -42,7 +71,7 @@ fun RedesignedLightToggleApp() {
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
-                    .padding(16.dp)
+                    .padding(bottom = 16.dp)
             ) {
                 LightToggleSection()
             }
@@ -66,7 +95,11 @@ fun LightToggleSection() {
             isOn -> Color.Yellow
             else -> Color.Gray
         },
-        label = "bulbColor"
+        label = "bulbColor",
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessLow
+    )
     )
 
     Column(
