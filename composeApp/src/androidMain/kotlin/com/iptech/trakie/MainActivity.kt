@@ -13,8 +13,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
-            //App()
-            LightToggleApp()
+//            App()
+//            LightToggleApp()
+            RedesignedLightToggleApp()
         }
     }
 }
@@ -22,6 +23,7 @@ class MainActivity : ComponentActivity() {
 @Preview
 @Composable
 fun AppAndroidPreview() {
-    //App()
-    LightToggleApp()
+//    App()
+//    LightToggleApp()
+    RedesignedLightToggleApp()
 }

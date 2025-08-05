@@ -33,6 +33,7 @@ kotlin {
             implementation(libs.androidx.lifecycle.runtimeCompose)
             implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.7.1")
             implementation("com.squareup.okhttp3:okhttp:4.12.0")
+            implementation("androidx.compose.material:material-icons-extended:1.7.8")
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

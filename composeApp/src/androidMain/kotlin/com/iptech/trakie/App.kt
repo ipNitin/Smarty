@@ -1,86 +1,128 @@
 package com.iptech.trakie
 
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Lan
+import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
 @Preview
-fun LightToggleApp() {
+fun RedesignedLightToggleApp() {
     MaterialTheme {
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.onBackground)
-                .padding(16.dp),
-            contentAlignment = Alignment.Center
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                LightToggle()
+            // Top 2/3rd Placeholder for Logs
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(2f)
+                    .background(Color(0xFFE0E0E0)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("Formatted Logs (Placeholder)", fontSize = 18.sp, color = Color.DarkGray)
             }
+
+            // Bottom 1/3rd Toggle and Network UI
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .padding(16.dp)
+            ){
+
+                LightToggleSection()
+            }
+
+
         }
     }
 }
 
 @Composable
-fun LightToggle() {
+fun LightToggleSection() {
     var isOn by remember { mutableStateOf(false) }
     var useTailscale by remember { mutableStateOf(false) }
 
-    // Sync NetworkUtils with current toggle
     LaunchedEffect(useTailscale) {
         NetworkUtils.useTailscale = useTailscale
     }
 
-    val height by animateDpAsState(
-        targetValue = if (isOn) 100.dp else 100.dp,
-        animationSpec = spring()
+    val bulbColor by animateColorAsState(
+        targetValue = if (isOn) Color.Yellow else Color.Gray,
+        label = "bulbColor"
     )
-    val color by remember(isOn) {
-        derivedStateOf { if (isOn) Color(0xFF4CAF50) else Color(0xFFF44336) }
-    }
 
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        // Mode Toggle
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(bottom = 24.dp)
-        ) {
-            Text("Local", color = if (!useTailscale) Color.Blue else Color.Gray)
-            Switch(
-                checked = useTailscale,
-                onCheckedChange = { useTailscale = it },
-                modifier = Modifier.padding(horizontal = 8.dp)
-            )
-            Text("Internet", color = if (useTailscale) Color.Blue else Color.Gray)
-        }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .fillMaxHeight()
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
 
-        // Light Toggle Box
-        Box(
+        // Light Toggle Icon
+        Icon(
+            imageVector = Icons.Default.LightMode,
+            contentDescription = "Light Toggle",
+            tint = bulbColor,
             modifier = Modifier
-                .width(120.dp)
-                .height(height)
-                .background(color, RoundedCornerShape(24.dp))
+                .size(150.dp)
                 .clickable {
                     isOn = !isOn
                     NetworkUtils.sendToggleRequest(isOn)
-                },
-            contentAlignment = Alignment.Center
+                }
+        )
+
+
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxHeight(),
+        verticalArrangement = Arrangement.Bottom,
+    ) {
+        // Network Mode Icons
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(5.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
         ) {
-            Text(
-                text = if (isOn) "ON" else "OFF",
-                color = Color.White,
-                style = MaterialTheme.typography.headlineMedium
+            Icon(
+                imageVector = Icons.Default.Lan,
+                contentDescription = "Local Network",
+                tint = if (!useTailscale) Color.Blue else Color.Gray,
+                modifier = Modifier
+                    .size(30.dp)
+                    .clickable { useTailscale = false }
+            )
+
+            Spacer(modifier = Modifier.width(40.dp))
+
+            Icon(
+                imageVector = Icons.Default.Public,
+                contentDescription = "Secure Internet (Tailscale)",
+                tint = if (useTailscale) Color.Blue else Color.Gray,
+                modifier = Modifier
+                    .size(30.dp)
+                    .clickable { useTailscale = true }
             )
         }
     }
